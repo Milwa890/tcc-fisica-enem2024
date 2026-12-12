@@ -34,7 +34,7 @@ Dependências: `pandas`, `numpy`, `pyarrow`, `matplotlib`, `scipy`, `openpyxl` (
 
 ## Figuras do TCC
 
-O script `gerar_figuras_tcc.py` refaz figuras de resultados do TCC (acerto por questão, dificuldade × acerto, acerto previsto × observado e curvas de escolha das alternativas) a partir das três planilhas que o notebook grava em `processed/`. A numeração das figuras no script segue uma versão anterior do texto; o conteúdo é o mesmo. Ele não lê os microdados, então roda em poucos segundos.
+O script `gerar_figuras_tcc.py` refaz as Figuras 3 a 7 do TCC (questão 103 nas três réguas, fluxo da base analítica, acerto por questão, dificuldade × acerto e acerto previsto × observado) a partir das três planilhas que o notebook grava em `processed/`. Ele não lê os microdados, então roda em poucos segundos.
 
 No Colab, depois de executar o notebook:
 
@@ -43,6 +43,20 @@ No Colab, depois de executar o notebook:
 ```
 
 As figuras são salvas em `processed/figuras_tcc/`. Os fluxogramas de Gabriela Barbosa e as imagens das questões (recortadas do caderno azul do Inep) não são gerados por este script.
+
+O script `curvas_com_legenda.py` gera as curvas de escolha das alternativas das 14 questões, uma figura por questão, com legenda e a mesma cor e marcador para a mesma letra em todos os gráficos (gabarito em preto). Usa só a planilha `curvas_distratores_ENEM2024.xlsx`:
+
+```
+!python curvas_com_legenda.py "/content/drive/MyDrive/TCC Melissa/enem-fisica/processed"
+```
+
+## Tabela 7: posição do máximo de cada distrator
+
+O script `tabela7_percentis.py` refaz a Tabela 7 do TCC (seção 4.5): para os dez distratores do Quadro 3, o percentil em que a escolha é máxima em cada uma das três réguas de desempenho. O percentil de um nível é a porcentagem de participantes abaixo dele, somada à metade dos participantes do próprio nível. Usa só a planilha `curvas_distratores_ENEM2024.xlsx`:
+
+```
+!python tabela7_percentis.py "/content/drive/MyDrive/TCC Melissa/enem-fisica/processed"
+```
 
 ## Verificação dos treineiros
 

@@ -12,14 +12,17 @@ Uso (no Colab, depois de rodar o notebook):
     !python gerar_figuras_tcc.py "/content/drive/MyDrive/TCC Melissa/enem-fisica/processed"
 As figuras são salvas em processed/figuras_tcc/.
 
-Figuras geradas (numeração do TCC):
-  fig2_fluxo_base_analitica.png         -> Figura 2
-  fig3_acerto_por_questao.png           -> Figura 3
-  fig4_b_vs_acerto.png                  -> Figura 4
-  fig5_previsto_vs_observado.png        -> Figura 5
-  fig6_curvas_concepcao_alternativa.png -> Figura 8  (questões 103 e 132)
-  fig7_curvas_conhecimento_parcial.png  -> Figura 14 (questões 121 e 91)
-  figB1.png, figB2.png                  -> Figuras 15 e 16 (Apêndice B)
+Figuras geradas (numeração da versão final do TCC):
+  fig_reguas_q103.png                   -> Figura 3  (questão 103 nas três réguas)
+  fig2_fluxo_base_analitica.png         -> Figura 4
+  fig3_acerto_por_questao.png           -> Figura 5
+  fig4_b_vs_acerto.png                  -> Figura 6
+  fig5_previsto_vs_observado.png        -> Figura 7
+  fig6_curvas_concepcao_alternativa.png -> auxiliar (questões 103 e 132 lado a lado)
+  fig7_curvas_conhecimento_parcial.png  -> auxiliar (questões 121 e 91 lado a lado)
+  figB1.png, figB2.png                  -> auxiliares (curvas das 14 questões em grade)
+As curvas individuais de cada questão, com legenda e cores fixas por letra,
+são geradas pelo script curvas_com_legenda.py.
 """
 import os, sys
 PASTA = sys.argv[1] if len(sys.argv) > 1 else "processed"
@@ -48,7 +51,7 @@ CAT = {"Mecânica": "#2a78d6", "Termologia": "#eb6834", "Ondulatória": "#1baf7a
 v = an[an.Situacao == "Válida"].copy()
 v["Area"] = v.Questao.map(AREA)
 
-# ---------- Figura 2: fluxo da base analítica (mesmo estilo da Figura 1) ----------
+# ---------- Figura 4: fluxo da base analítica (mesmo estilo da Figura 1) ----------
 def fluxo(steps, fn):
     h = 1.25 * len(steps)
     fig, ax = plt.subplots(figsize=(5.9, h)); ax.axis("off")
@@ -66,7 +69,7 @@ fluxo(["Taxa de acerto e escolha de cada alternativa", "Integração com os par�
        "Integração com a classificação de Física", "Curvas de escolha das alternativas\npor nível de desempenho",
        "Análises estatísticas e visualizações"], "fig2_fluxo_base_analitica.png")
 
-# ---------- Figura 3: acerto por questão + distrator mais escolhido ----------
+# ---------- Figura 5: acerto por questão + distrator mais escolhido ----------
 s = v.sort_values("Taxa_Acerto_%")
 fig, ax = plt.subplots(figsize=(6.3, 5.6))
 y = np.arange(len(s))
@@ -91,7 +94,7 @@ h = [Patch(color=CAT[a], label=a) for a in CAT] + [Line2D([], [], marker="D", ls
 ax.legend(handles=h, fontsize=8, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.13), ncol=3)
 plt.tight_layout(); plt.savefig(OUT + "fig3_acerto_por_questao.png", dpi=300); plt.close()
 
-# ---------- Figura 4: b (escala da nota) × acerto, cor = c ----------
+# ---------- Figura 6: b (escala da nota) × acerto, cor = c ----------
 fig, ax = plt.subplots(figsize=(6.3, 4.4))
 from matplotlib.colors import LinearSegmentedColormap
 cm = LinearSegmentedColormap.from_list("b", ["#cde2fb", "#6da7ec", "#2a78d6", "#104281"])
@@ -110,7 +113,7 @@ ax.set_xlabel("Dificuldade b na escala da nota (100·b + 500)"); ax.set_ylabel("
 ax.set_xlim(535, 750); ax.set_ylim(0, 48); ax.yaxis.grid(True, color=GRID, lw=0.6); ax.set_axisbelow(True)
 plt.tight_layout(); plt.savefig(OUT + "fig4_b_vs_acerto.png", dpi=300); plt.close()
 
-# ---------- Figura 5: previsto × observado ----------
+# ---------- Figura 7: previsto × observado ----------
 fig, ax = plt.subplots(figsize=(4.8, 4.6))
 ax.plot([0, 48], [0, 48], color=MUTED, ls=(0, (4, 3)), lw=0.9)
 ax.scatter(tri["Acerto_previsto_TRI_%"], tri["Acerto_observado_%"], s=40, color="#2a78d6", edgecolor=INK, lw=0.7, zorder=3)
@@ -125,7 +128,7 @@ ax.set_xlabel("Acerto previsto pelo modelo da TRI (%)"); ax.set_ylabel("Acerto o
 ax.grid(True, color=GRID, lw=0.6); ax.set_axisbelow(True)
 plt.tight_layout(); plt.savefig(OUT + "fig5_previsto_vs_observado.png", dpi=300); plt.close()
 
-# ---------- Figuras 6 e 7: curvas de escolha (régua: acertos nos demais itens de CN) ----------
+# ---------- Figuras auxiliares: curvas de escolha (régua: acertos nas demais questões de CN) ----------
 GAB = dict(zip(v.Questao, v.Gabarito))
 DCOL = ["#2a78d6", "#eb6834", "#1baf7a", "#e87ba4"]
 DMK = ["o", "s", "^", "v"]
@@ -152,7 +155,7 @@ def curvas(qs, fn):
         ax.set_title(TIT[q], fontsize=9.5, color=INK)
         ax.set_xlim(0, 47); ax.set_ylim(0, 85)
         ax.yaxis.grid(True, color=GRID, lw=0.6); ax.set_axisbelow(True)
-        ax.set_xlabel("Acertos nos demais itens de CN", fontsize=9)
+        ax.set_xlabel("Acertos nas demais questões de CN", fontsize=9)
     axes[0].set_ylabel("Escolha da alternativa (%)")
     plt.tight_layout(); plt.savefig(OUT + fn, dpi=300); plt.close()
 curvas([103, 132], "fig6_curvas_concepcao_alternativa.png")
@@ -161,7 +164,7 @@ curvas([121, 91], "fig7_curvas_conhecimento_parcial.png")
 
 DCOL = ["#2a78d6", "#eb6834", "#1baf7a", "#e87ba4"]; DMK = ["o", "s", "^", "v"]
 
-# ---------- Figuras 15 e 16 (Apêndice B): curvas das 14 questões ----------
+# ---------- Figuras auxiliares: curvas das 14 questões ----------
 plt.rcdefaults()
 plt.rcParams.update({"font.family": "serif", "font.serif": ["Liberation Serif", "DejaVu Serif"], "font.size": 9,
                      "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#555555"})
@@ -191,10 +194,44 @@ def painel(qs, fn):
         ax.set_xlim(0, 50); ax.set_ylim(0, 102); ax.set_yticks([0,20,40,60,80,100])
         ax.yaxis.grid(True, color=GRID, lw=0.5); ax.set_axisbelow(True)
     for ax in axes.flat[len(qs):]: ax.axis("off")
-    for ax in axes[-1]: ax.set_xlabel("Acertos nos demais itens de CN", fontsize=8)
+    for ax in axes[-1]: ax.set_xlabel("Acertos nas demais questões de CN", fontsize=8)
     for ax in axes[:, 0]: ax.set_ylabel("Escolha (%)", fontsize=8)
     plt.tight_layout(); plt.savefig(OUT + fn, dpi=250); plt.close()
 painel([91, 96, 99, 100, 101, 103, 106, 119], "figB1.png")
 painel([121, 122, 127, 130, 131, 132], "figB2.png")
+
+# ---------- Figura 3: questão 103 nas três réguas ----------
+X = pd.read_excel(os.path.join(PASTA, "curvas_distratores_ENEM2024.xlsx"), sheet_name=None)
+plt.rcdefaults()
+plt.rcParams.update({"font.family": "serif", "font.serif": ["Liberation Serif", "DejaVu Serif"], "font.size": 9,
+                     "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#555555"})
+REG = [("Regua 2 - acertos CN", "Acertos_demais_itens", "Acertos nas demais questões\nde CN (régua principal)", "Acertos (0 a 43)", (0, 50)),
+       ("Regua 3 - acertos Fisica", "Acertos_demais_fisica", "Acertos nas demais\nquestões de Física", "Acertos (0 a 13)", (0, 15.5)),
+       ("Regua 1 - nota TRI", "Nota_media_faixa", "Nota de CN\npela TRI", "Nota média do grupo", (340, 720))]
+Q, GAB, DIS = 103, "E", "C"
+fig, axes = plt.subplots(1, 3, figsize=(6.8, 2.9), sharey=True)
+for ax, (sh, xc, tit, xl, lim) in zip(axes, REG):
+    d = X[sh][X[sh].Questao == Q].sort_values(xc)
+    d = d[d.Participantes >= 1000]; pc = d[xc].to_numpy()
+    yg, yc = d[GAB].iloc[-1], d[DIS].iloc[-1]
+    if abs(yg - yc) < 6:
+        yg, yc = (yg + 3, yc - 3) if yg >= yc else (yg - 3, yc + 3)
+    dx = 0.02 * (lim[1] - lim[0])
+    for alt in "ABCDE":
+        if alt == GAB:
+            ax.plot(pc, d[alt], color="#222222", lw=2.2, zorder=3)
+            ax.text(pc[-1] + dx, yg, "E (gab.)", fontsize=7.5, va="center")
+        elif alt == DIS:
+            ax.plot(pc, d[alt], color="#eb6834", lw=1.8, marker="s", ms=2.5, zorder=3)
+            ax.text(pc[-1] + dx, yc, "C", fontsize=7.5, va="center", color="#eb6834")
+        else:
+            ax.plot(pc, d[alt], color="#b5b5b5", lw=0.9)
+    ax.set_title(tit, fontsize=8.5)
+    ax.set_xlim(*lim); ax.set_ylim(0, 80)
+    ax.yaxis.grid(True, color="#dddddd", lw=0.5); ax.set_axisbelow(True)
+    ax.set_xlabel(xl, fontsize=8)
+axes[0].set_ylabel("Escolha da alternativa (%)")
+plt.tight_layout(); plt.savefig(OUT + "fig_reguas_q103.png", dpi=300); plt.close()
+
 
 print("Figuras salvas em", OUT)
