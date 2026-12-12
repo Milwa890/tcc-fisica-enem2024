@@ -34,7 +34,7 @@ Dependências: `pandas`, `numpy`, `pyarrow`, `matplotlib`, `scipy`, `openpyxl` (
 
 ## Figuras do TCC
 
-O script `gerar_figuras_tcc.py` refaz as figuras de resultados do TCC (Figuras 2 a 5, 8, 14, 15 e 16) a partir das três planilhas que o notebook grava em `processed/`. Ele não lê os microdados, então roda em poucos segundos.
+O script `gerar_figuras_tcc.py` refaz figuras de resultados do TCC (acerto por questão, dificuldade × acerto, acerto previsto × observado e curvas de escolha das alternativas) a partir das três planilhas que o notebook grava em `processed/`. A numeração das figuras no script segue uma versão anterior do texto; o conteúdo é o mesmo. Ele não lê os microdados, então roda em poucos segundos.
 
 No Colab, depois de executar o notebook:
 
@@ -42,12 +42,16 @@ No Colab, depois de executar o notebook:
 !python gerar_figuras_tcc.py "/content/drive/MyDrive/TCC Melissa/enem-fisica/processed"
 ```
 
-As figuras são salvas em `processed/figuras_tcc/`. A Figura 1 (fluxograma de Gabriela Barbosa) e as imagens das questões (recortadas do caderno azul do Inep) não são geradas por este script.
+As figuras são salvas em `processed/figuras_tcc/`. Os fluxogramas de Gabriela Barbosa e as imagens das questões (recortadas do caderno azul do Inep) não são gerados por este script.
+
+## Verificação dos treineiros
+
+Os arquivos de resultados de 2024 não identificam os treineiros. O arquivo `verificacao_concluintes.py` (uma célula para o Colab, executada depois da Etapa 0 do notebook) refaz as análises só com os participantes que têm código de escola, preenchido pelo Inep apenas para matriculados nas etapas finais do ensino médio, e compara com a base completa (seção 4.5 e Tabela 8 do TCC). Ele não liga as bases de participantes e de resultados: compara apenas totais.
 
 ## Observações
 
 - A questão 129 foi anulada e não entra nas análises.
-- Os arquivos de resultados do INEP não têm a variável `IN_TREINEIRO`, então os treineiros não puderam ser excluídos.
+- Os arquivos de resultados do INEP não têm a variável `IN_TREINEIRO`, então os treineiros não puderam ser excluídos de forma exata (ver seção acima).
 - Modelo da TRI (INEP, 2021): P = c + (1 − c) / (1 + exp[−a(θ − b)]), com θ = (nota − 500)/100.
 
 ## Como citar
